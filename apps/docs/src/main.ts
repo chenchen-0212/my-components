@@ -13,6 +13,8 @@ import { createApp } from 'vue'
 // } from 'element-plus'
 // 样式保持全量：gzip 后约 48KB，换来「新增组件无需回来补样式 import」
 import 'element-plus/dist/index.css'
+// 组件库样式在 lib 构建时被抽成独立文件，不 import 就没有布局与滚动
+import '@mc-ui/core/dist/style.css'
 
 import { router } from './route'
 import { i18n } from './locales'

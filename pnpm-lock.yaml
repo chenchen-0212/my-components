@@ -129,26 +129,29 @@ importers:
         version: link:../utils
       vue:
         specifier: ^3.0.0
-        version: 3.5.44(typescript@7.0.2)
+        version: 3.5.44(typescript@5.4.2)
     devDependencies:
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.5
       '@vitejs/plugin-vue':
         specifier: ^5.0.0
-        version: 5.2.4(vite@5.4.21(@types/node@26.6.5))(vue@3.5.44(typescript@7.0.2))
+        version: 5.2.4(vite@5.4.21(@types/node@26.6.5))(vue@3.5.44(typescript@5.4.2))
       element-plus:
         specifier: ^2.14.7
-        version: 2.14.7(vue@3.5.44(typescript@7.0.2))
+        version: 2.14.7(vue@3.5.44(typescript@5.4.2))
+      typescript:
+        specifier: ^5.4.2
+        version: 5.4.2
       vite:
         specifier: ^5.0.0
         version: 5.4.21(@types/node@26.6.5)
       vite-plugin-dts:
         specifier: ^3.0.0
-        version: 3.9.1(@types/node@26.6.5)(rollup@4.65.1)(supports-color@8.1.1)(typescript@7.0.2)(vite@5.4.21(@types/node@26.6.5))
+        version: 3.9.1(@types/node@26.6.5)(rollup@4.65.1)(supports-color@8.1.1)(typescript@5.4.2)(vite@5.4.21(@types/node@26.6.5))
       vue-tsc:
         specifier: ^2.0.0
-        version: 2.2.12(typescript@7.0.2)
+        version: 2.2.12(typescript@5.4.2)
 
   packages/utils: {}
 
@@ -3048,6 +3051,10 @@ snapshots:
 
   '@ctrl/tinycolor@4.2.1': {}
 
+  '@element-plus/icons-vue@2.3.2(vue@3.5.44(typescript@5.4.2))':
+    dependencies:
+      vue: 3.5.44(typescript@5.4.2)
+
   '@element-plus/icons-vue@2.3.2(vue@3.5.44(typescript@7.0.2))':
     dependencies:
       vue: 3.5.44(typescript@7.0.2)
@@ -3976,6 +3983,11 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
+  '@vitejs/plugin-vue@5.2.4(vite@5.4.21(@types/node@26.6.5))(vue@3.5.44(typescript@5.4.2))':
+    dependencies:
+      vite: 5.4.21(@types/node@26.6.5)
+      vue: 3.5.44(typescript@5.4.2)
+
   '@vitejs/plugin-vue@5.2.4(vite@5.4.21(@types/node@26.6.5))(vue@3.5.44(typescript@7.0.2))':
     dependencies:
       vite: 5.4.21(@types/node@26.6.5)
@@ -3995,20 +4007,20 @@ snapshots:
 
   '@volar/source-map@2.4.15': {}
 
-  '@volar/typescript@1.11.1(typescript@7.0.2)':
+  '@volar/typescript@1.11.1(typescript@5.4.2)':
     dependencies:
       '@volar/language-core': 1.11.1
       path-browserify: 1.0.1
     optionalDependencies:
-      typescript: 7.0.2
+      typescript: 5.4.2
 
-  '@volar/typescript@2.4.15(typescript@7.0.2)':
+  '@volar/typescript@2.4.15(typescript@5.4.2)':
     dependencies:
       '@volar/language-core': 2.4.15
       path-browserify: 1.0.1
       vscode-uri: 3.2.0
     optionalDependencies:
-      typescript: 7.0.2
+      typescript: 5.4.2
 
   '@vue-macros/common@3.1.4(vue@3.5.44(typescript@7.0.2))':
     dependencies:
@@ -4070,7 +4082,7 @@ snapshots:
 
   '@vue/devtools-shared@8.2.1': {}
 
-  '@vue/language-core@1.8.27(typescript@7.0.2)':
+  '@vue/language-core@1.8.27(typescript@5.4.2)':
     dependencies:
       '@volar/language-core': 1.11.1
       '@volar/source-map': 1.11.1
@@ -4082,9 +4094,9 @@ snapshots:
       path-browserify: 1.0.1
       vue-template-compiler: 2.7.16
     optionalDependencies:
-      typescript: 7.0.2
+      typescript: 5.4.2
 
-  '@vue/language-core@2.2.12(typescript@7.0.2)':
+  '@vue/language-core@2.2.12(typescript@5.4.2)':
     dependencies:
       '@volar/language-core': 2.4.15
       '@vue/compiler-dom': 3.5.44
@@ -4095,7 +4107,7 @@ snapshots:
       muggle-string: 0.4.1
       path-browserify: 1.0.1
     optionalDependencies:
-      typescript: 7.0.2
+      typescript: 5.4.2
 
   '@vue/reactivity@3.5.44':
     dependencies:
@@ -4121,6 +4133,13 @@ snapshots:
 
   '@vue/shared@3.5.44': {}
 
+  '@vueuse/core@15.0.0(vue@3.5.44(typescript@5.4.2))':
+    dependencies:
+      '@types/web-bluetooth': 0.0.21
+      '@vueuse/metadata': 15.0.0
+      '@vueuse/shared': 15.0.0(vue@3.5.44(typescript@5.4.2))
+      vue: 3.5.44(typescript@5.4.2)
+
   '@vueuse/core@15.0.0(vue@3.5.44(typescript@7.0.2))':
     dependencies:
       '@types/web-bluetooth': 0.0.21
@@ -4129,6 +4148,10 @@ snapshots:
       vue: 3.5.44(typescript@7.0.2)
 
   '@vueuse/metadata@15.0.0': {}
+
+  '@vueuse/shared@15.0.0(vue@3.5.44(typescript@5.4.2))':
+    dependencies:
+      vue: 3.5.44(typescript@5.4.2)
 
   '@vueuse/shared@15.0.0(vue@3.5.44(typescript@7.0.2))':
     dependencies:
@@ -4408,6 +4431,25 @@ snapshots:
       gopd: 1.2.0
 
   ee-first@1.1.1: {}
+
+  element-plus@2.14.7(vue@3.5.44(typescript@5.4.2)):
+    dependencies:
+      '@ctrl/tinycolor': 4.2.1
+      '@element-plus/icons-vue': 2.3.2(vue@3.5.44(typescript@5.4.2))
+      '@floating-ui/dom': 1.8.0
+      '@popperjs/core': '@sxzz/popperjs-es@2.11.8'
+      '@types/lodash': 4.17.27
+      '@types/lodash-es': 4.17.12
+      '@vueuse/core': 15.0.0(vue@3.5.44(typescript@5.4.2))
+      async-validator: 4.2.5
+      dayjs: 1.11.23
+      lodash: 4.18.1
+      lodash-es: 4.18.1
+      lodash-unified: 1.0.3(@types/lodash-es@4.17.12)(lodash-es@4.18.1)(lodash@4.18.1)
+      memoize-one: 6.0.0
+      normalize-wheel-es: 1.2.0
+      vue: 3.5.44(typescript@5.4.2)
+      vue-component-type-helpers: 3.3.13
 
   element-plus@2.14.7(vue@3.5.44(typescript@7.0.2)):
     dependencies:
@@ -5386,6 +5428,7 @@ snapshots:
       '@typescript/typescript-sunos-x64': 7.0.2
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
+    optional: true
 
   ufo@1.6.4: {}
 
@@ -5456,16 +5499,16 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-plugin-dts@3.9.1(@types/node@26.6.5)(rollup@4.65.1)(supports-color@8.1.1)(typescript@7.0.2)(vite@5.4.21(@types/node@26.6.5)):
+  vite-plugin-dts@3.9.1(@types/node@26.6.5)(rollup@4.65.1)(supports-color@8.1.1)(typescript@5.4.2)(vite@5.4.21(@types/node@26.6.5)):
     dependencies:
       '@microsoft/api-extractor': 7.43.0(@types/node@26.6.5)
       '@rollup/pluginutils': 5.5.1(rollup@4.65.1)
-      '@vue/language-core': 1.8.27(typescript@7.0.2)
+      '@vue/language-core': 1.8.27(typescript@5.4.2)
       debug: 4.4.3(supports-color@8.1.1)
       kolorist: 1.8.0
       magic-string: 0.30.21
-      typescript: 7.0.2
-      vue-tsc: 1.8.27(typescript@7.0.2)
+      typescript: 5.4.2
+      vue-tsc: 1.8.27(typescript@5.4.2)
     optionalDependencies:
       vite: 5.4.21(@types/node@26.6.5)
     transitivePeerDependencies:
@@ -5532,18 +5575,28 @@ snapshots:
       de-indent: 1.0.2
       he: 1.2.0
 
-  vue-tsc@1.8.27(typescript@7.0.2):
+  vue-tsc@1.8.27(typescript@5.4.2):
     dependencies:
-      '@volar/typescript': 1.11.1(typescript@7.0.2)
-      '@vue/language-core': 1.8.27(typescript@7.0.2)
+      '@volar/typescript': 1.11.1(typescript@5.4.2)
+      '@vue/language-core': 1.8.27(typescript@5.4.2)
       semver: 7.8.5
-      typescript: 7.0.2
+      typescript: 5.4.2
 
-  vue-tsc@2.2.12(typescript@7.0.2):
+  vue-tsc@2.2.12(typescript@5.4.2):
     dependencies:
-      '@volar/typescript': 2.4.15(typescript@7.0.2)
-      '@vue/language-core': 2.2.12(typescript@7.0.2)
-      typescript: 7.0.2
+      '@volar/typescript': 2.4.15(typescript@5.4.2)
+      '@vue/language-core': 2.2.12(typescript@5.4.2)
+      typescript: 5.4.2
+
+  vue@3.5.44(typescript@5.4.2):
+    dependencies:
+      '@vue/compiler-dom': 3.5.44
+      '@vue/compiler-sfc': 3.5.44
+      '@vue/runtime-dom': 3.5.44
+      '@vue/server-renderer': 3.5.44
+      '@vue/shared': 3.5.44
+    optionalDependencies:
+      typescript: 5.4.2
 
   vue@3.5.44(typescript@7.0.2):
     dependencies:

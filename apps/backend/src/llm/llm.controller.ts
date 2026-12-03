@@ -156,4 +156,11 @@ export class LlmController {
     return true
   }
 
+  @Post('testTokenizer')
+  testTokenizer(@Body() body:any) {
+    return this.llmService.testHybridSearch(body?.q)
+      // .testTokenizer()
+  }
+
+
 }

@@ -4,7 +4,7 @@ import OpenAI from 'openai';
 import { join } from 'path';
 import type { Connection } from '@lancedb/lancedb';
 import { CircuitBreaker } from './circuit-breaker.js';
-import { table } from 'console';
+import * as lancedb from '@lancedb/lancedb';
 const threshold = 0.45
 
 @Injectable()
@@ -34,7 +34,7 @@ export class LlmService {
     );
     // 启动期的预热失败不能变成未处理拒绝，否则 Node 直接退出
     this.evaluateRetrieval()
-      .then((data)=>this.logger.log(data))
+      // .then((data)=>this.logger.log(data))
       .catch((err) => this.logger.error(`启动评估失败：${err?.message ?? err}`))
   }
 
@@ -280,5 +280,96 @@ export class LlmService {
     return table
   }
 
+  async buildTextIndex() {
+    const table = await this.getTable()
+    await table.createIndex('text', {
+      config: lancedb.Index.fts({
+        baseTokenizer: 'icu',
+        stem: false,
+        removeStopWords: false,
+        withPosition: true,
+      })
+    })
+
+    return { indexedColumn: 'text' }
+  }
+
+  async testTextSearch(query: string) {
+    const table = this.getTable()
+    const rows = (await table)
+      .query()
+      .nearestToText(query, ['text'])
+      .limit(5)
+      .toArray();
+
+    console.log(rows)
+    return (await rows).map((row) => ({
+      text: row.text,
+      score:row._score,
+    }))
+  }
+
+  async testHybridSearch(question: string) {
+    const instruction =
+      'Given a question about employee leave policy, retrieve relevant policy clauses that answer the question';
+
+    const queryWithInstruction = `Instruct: ${instruction}\nQuery: ${question}`;
+    const [questionVector] = await this.embed(queryWithInstruction);
+
+    const table = await this.Lance_DB.openTable('test');
+    const rrf = await lancedb.rerankers.RRFReranker.create(60);
+
+    const vectorRows = await table
+      .vectorSearch(questionVector)
+      .column('vector')
+      .distanceType('cosine')
+      .withRowId()
+      .limit(5)
+      .toArray();
+
+    const textRows = await table
+      .query()
+      .nearestToText(question, ['text'])
+      .withRowId()
+      .limit(5)
+      .toArray();
+
+    this.logger.log({
+      vector: vectorRows.map((row) => ({
+        id: String(row._rowid),
+        text: row.text,
+        distance: row._distance,
+      })),
+      bm25: textRows.map((row) => ({
+        id: String(row._rowid),
+        text: row.text,
+        score: row._score,
+      })),
+    });
+
+
+    const rows = await table
+      .vectorSearch(questionVector)
+      .column('vector')
+      .distanceType('cosine')
+      .fullTextSearch(question, { columns: 'text' })
+      .rerank(rrf)
+      .limit(5)
+      .toArray();
+
+    return rows.map((row) => ({
+      text: row.text,
+      relevanceScore: row._relevance_score,
+    }));
+  }
+
+
+  async testTokenizer() {
+    return lancedb.tokenize('年假申请 LEAVE-2024-01', {
+      baseTokenizer: 'icu',
+      stem: false,
+      removeStopWords: false
+    })
+  }
 
 }

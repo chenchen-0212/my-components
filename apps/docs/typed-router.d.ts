@@ -59,6 +59,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/vlist': RouteRecordInfo<
+      '/vlist',
+      '/vlist',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
   }
 
   /**
@@ -99,6 +106,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/queue.vue': {
       routes:
         | '/queue'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/vlist.vue': {
+      routes:
+        | '/vlist'
       views:
         | never
       pathParamNames:

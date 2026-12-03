@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "build": "turbo build",
-    "dev": "turbo dev --filter=@mc-ui/docs --filter=@mc-ui/backend",
+    "dev": "turbo dev --filter=@mc-ui/docs --filter=@mc-ui/core --filter=@mc-ui/backend",
     "docs:dev": "turbo dev --filter=@mc-ui/docs"
   },
   "keywords": [],
