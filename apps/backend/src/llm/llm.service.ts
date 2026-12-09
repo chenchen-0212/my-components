@@ -5,6 +5,7 @@ import { join } from 'path';
 import type { Connection } from '@lancedb/lancedb';
 import { CircuitBreaker } from './circuit-breaker.js';
 import * as lancedb from '@lancedb/lancedb';
+import { Roles } from 'openai/resources/admin/organization/projects/groups/roles.mjs';
 const threshold = 0.45
 
 @Injectable()
@@ -17,6 +18,26 @@ export class LlmService {
   // 表只有 buildIndex 会换，缓存住省掉每次请求的 openTable
   private tablePromise?: Promise<Awaited<ReturnType<Connection['openTable']>> | null>;
 
+  private readonly agentTools = [
+    {
+      type: 'function' as const,
+      function: {
+        name: 'search_knowledge',
+        description:`在公司休假制度知识库中检索相关条款。当用户问题涉及休假、年假、调休等制度时必须调用；闲聊和常识问题不要调用。`,
+        parameters: {
+          type: 'object',
+          properties: {
+            query: {
+              type: 'string',
+              description: '要检索的问题，用中文自然语言描述',
+            },
+          },
+          required: ['query'],
+        }
+      }
+    }
+  ]
+  
   constructor(
     @Inject('LANCE_DB_CONNECTION')
     private readonly Lance_DB: Connection,
@@ -363,7 +384,6 @@ export class LlmService {
     }));
   }
 
-
   async testTokenizer() {
     return lancedb.tokenize('年假申请 LEAVE-2024-01', {
       baseTokenizer: 'icu',
@@ -372,4 +392,71 @@ export class LlmService {
     })
   }
 
+  /** 工具实现：把检索结果拼成模型可读的文本 */
+  async searchKnowledge(q:string): Promise<string> {
+    const sources = await this.retrieve(q)
+    if (!sources) return '知识库还没建立哦！'
+    if(sources?.length === 0) return '没有检索到相关资料'
+    return sources.join('\n\n')
+  }
+
+  async askWithTools(q:string) {
+    const msg: any[] = [
+      {
+        role: 'system',
+        content: '你是公司制度助手。需要资料时调用 search_knowledge 工具，资料不足时说明无法确定，不要编造。',
+      },
+      {role:'user', content: q}
+    ]
+
+    const steps: string[] = []
+    const MAX_STEPS = 4
+
+    for (let i = 0; i < MAX_STEPS; i++){
+      const res = await this.llmBreaker.run(() =>
+        this.LLM_Client.chat.completions.create({
+          model: 'deepseek-flash',
+          messages: msg,
+          tools: this.agentTools,
+          tool_choice: 'auto', // 让模型自己决定
+          temperature: 0,
+          reasoning_effort: 'none',
+        })
+      )
+
+      const choice = res.choices[0]
+      const toolCalls = choice?.message?.tool_calls
+      this.logger.log(choice?.message)
+
+      if (!toolCalls?.length) return { answer: choice?.message?.content ?? '', steps }
+      
+      msg.push(choice?.message)
+
+      for (const call of toolCalls) {
+        // search_knowledge tool 分支
+        if (call.type !== 'function' || call.function.name !== 'search_knowledge')
+          continue
+
+        let args: {query: string}
+        try {
+          args = JSON.parse(call.function.arguments)
+        } catch (e) {
+          msg.push({ role: 'tool', tool_call_id: call.id, content: '参数解析失败' })
+          continue
+        }
+
+        steps.push(`调用 search_knowledge(${args.query})`)
+        const result = await this.searchKnowledge(args.query)
+
+        msg.push(({
+          role: 'tool',
+          tool_call_id: call.id,
+          content: result
+        }))
+      }
+    }
+
+    throw new Error('agent 步骤超限，请检查工具日志')
+  }
+  
 }

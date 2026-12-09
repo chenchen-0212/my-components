@@ -162,5 +162,13 @@ export class LlmController {
       // .testTokenizer()
   }
 
+  @Post('agent')
+  testAgent(@Body() body: any) {
+    const message = body?.message
+    if (typeof message !== 'string' || !message.trim()) {
+      throw new BadRequestException('message 不能为空')
+    }
+    return this.llmService.askWithTools(message)
+  }
 
 }
