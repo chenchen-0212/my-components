@@ -170,5 +170,13 @@ export class LlmController {
     }
     return this.llmService.askWithTools(message)
   }
-
+  
+  @Post('/agent-graph')
+  async agentGraph(@Body() body: { message?: string }) {
+    const message = body?.message
+    if (typeof message !== 'string' || !message.trim()) {
+      throw new BadRequestException('message 不能为空')
+    }
+    return this.llmService.askWithGraph(message)
+  }
 }

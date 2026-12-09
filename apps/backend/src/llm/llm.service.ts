@@ -5,7 +5,7 @@ import { join } from 'path';
 import type { Connection } from '@lancedb/lancedb';
 import { CircuitBreaker } from './circuit-breaker.js';
 import * as lancedb from '@lancedb/lancedb';
-import { Roles } from 'openai/resources/admin/organization/projects/groups/roles.mjs';
+import { createAgentGraph } from './agent.graph.js'
 const threshold = 0.45
 
 @Injectable()
@@ -17,7 +17,7 @@ export class LlmService {
   private readonly llmBreaker = new CircuitBreaker('对话模型');
   // 表只有 buildIndex 会换，缓存住省掉每次请求的 openTable
   private tablePromise?: Promise<Awaited<ReturnType<Connection['openTable']>> | null>;
-
+  private agentGraph?: ReturnType<typeof createAgentGraph>
   private readonly agentTools = [
     {
       type: 'function' as const,
@@ -426,7 +426,7 @@ export class LlmService {
 
       const choice = res.choices[0]
       const toolCalls = choice?.message?.tool_calls
-      this.logger.log(choice?.message)
+      // this.logger.log(choice?.message)
 
       if (!toolCalls?.length) return { answer: choice?.message?.content ?? '', steps }
       
@@ -457,6 +457,34 @@ export class LlmService {
     }
 
     throw new Error('agent 步骤超限，请检查工具日志')
+  }
+
+  async askWithGraph(question: string) {
+    this.agentGraph ??= createAgentGraph({
+      llm: this.LLM_Client,
+      breaker: this.llmBreaker,
+      searchKnowledge: (q) => this.searchKnowledge(q),
+    })
+  
+    // recursionLimit 是步数上限，代替练习 1 手写的 MAX_STEPS
+    const result = await this.agentGraph.invoke(
+      {
+        messages: [
+          {
+            role: 'system',
+            content: '你是公司制度助手。需要资料或计算时调用工具，资料不足时说明无法确定，不要编造。',
+          },
+          { role: 'user', content: question },
+        ],
+        steps: [],
+      },
+      { recursionLimit: 10 },
+    )
+  
+    return {
+      answer: (result.messages.at(-1) as any)?.content ?? '',
+      steps: result.steps,
+    }
   }
   
 }
